@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vazch.dependencyinjection.data.Database
 import com.vazch.dependencyinjection.data.ExampleRepositoryImpl
+import com.vazch.dependencyinjection.di.Component
 import com.vazch.dependencyinjection.domain.ExampleRepository
 import com.vazch.dependencyinjection.domain.ExampleUseCase
 import com.vazch.dependencyinjection.domain.Item
@@ -58,10 +59,14 @@ import com.vazch.dependencyinjection.presentation.ui.theme.DependencyInjectionTh
  *
  */
 
+/** Component
+ * In the dependency injection pattern there is a class responsible for creating and providing all
+ * the dependencies, this class is called a component
+ */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        // Wrong way of creating dependencies, the responsibility of providing the dependencies is on the class itself
+        // Phase 1: Wrong way of creating dependencies, the responsibility of providing the dependencies is on the class itself
         /**
          * Issues:
          * 1. It breaks the Clean Architecture, presentation layer should not depend on the data layer,
@@ -72,9 +77,33 @@ class MainActivity : ComponentActivity() {
          *    so the new objects are wasted
          *
          */
-        val database = Database()
-        val repository: ExampleRepository = ExampleRepositoryImpl(database)
-        val useCase = ExampleUseCase(repository)
+//        val database = Database()
+//        val repository: ExampleRepository = ExampleRepositoryImpl(database)
+//        val useCase = ExampleUseCase(repository)
+
+        // Component. Constructor Injection:
+
+        // Phase 2: Service Locator, the responsibility of providing the dependencies is on the component, not on the class itself
+        /**
+         *  During this phase, in most of the layers, we only define the dependency in the constructor
+         *  and someone else (Component) injects it
+         *
+         *  For the MainActivity is different, because we are still requesting it ourselves to the Component,
+         *  this approach is called Service Locator, because the MainActivity is locating its dependencies from the Component
+         *
+         *  In the Dependency Injection Pattern we only create the variables we want to see, someone
+         *  else assigns values to them. Requesting the dependencies ourselves is the Service Locator Pattern
+         *
+         *  Issues:
+         *
+         *   1. Hidden dependencies. If you look at any class that uses the locator, you can't tell
+         *     what it needs, because its constructor doesn't show it.
+         *   2. The Component still lives in the Activity, so its lifetime is wrong. On every rotation,
+         *    onCreate runs again and builds a new Component, which builds a whole new ExampleViewModel.
+         *    The viewModel {} factory only calls that lambda the first time, so after that the
+         *    new instance is thrown away.
+         */
+        val component = Component()
 
 
         super.onCreate(savedInstanceState)
@@ -85,9 +114,11 @@ class MainActivity : ComponentActivity() {
                     ExampleScreen(
                         modifier = Modifier.padding(innerPadding),
                         viewModel = viewModel{
-                            ExampleViewModel(
-                                useCase = useCase
-                            )
+//                            ExampleViewModel(
+//                                useCase = useCase
+//                            )
+                            component.viewModel
+
                         }
                     )
                 }
