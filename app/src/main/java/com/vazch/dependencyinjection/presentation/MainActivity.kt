@@ -64,6 +64,8 @@ import com.vazch.dependencyinjection.presentation.ui.theme.DependencyInjectionTh
  * the dependencies, this class is called a component
  */
 class MainActivity : ComponentActivity() {
+
+    lateinit var exampleViewModel: ExampleViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
 
         // Phase 1: Wrong way of creating dependencies, the responsibility of providing the dependencies is on the class itself
@@ -83,7 +85,7 @@ class MainActivity : ComponentActivity() {
 
         // Component. Constructor Injection:
 
-        // Phase 2: Service Locator, the responsibility of providing the dependencies is on the component, not on the class itself
+        // Manual DI container (Component) used as a Service Locator from MainActivity
         /**
          *  During this phase, in most of the layers, we only define the dependency in the constructor
          *  and someone else (Component) injects it
@@ -103,8 +105,32 @@ class MainActivity : ComponentActivity() {
          *    The viewModel {} factory only calls that lambda the first time, so after that the
          *    new instance is thrown away.
          */
-        val component = Component()
 
+        //val component = Component()
+
+
+        // Phase 3: Property Injection
+        /**
+         * In the dependency injection pattern, we only create the variables we want to see. if
+         * constructor injection is not possible, we can use property injection, which is a way of injecting
+         * dependencies into a class through its properties, instead of its constructor.
+         *
+         * We declare the variables we want to see, and the Component assigns values to them.
+         *
+         *  Issues:
+         *
+         *  1. Weaker encapsulation. viewModel has to be a public, mutable var so that Component can set it.
+         *    Any code can overwrite it, and you can't make it a val.
+         *  2. After a rotation, two different ViewModels are in play. Component is still created in
+         *     onCreate, so after a rotation inject gives the property a new ExampleViewModel.
+         *     But viewModel { viewModel } returns the instance the ViewModelStore already holds,
+         *     so the UI keeps using the original. Any Activity code that uses this.exampleViewModel
+         *     directly would talk to a different, unmanaged instance than the UI does.
+         *
+         */
+
+        val component = Component()
+        component.inject(this)
 
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -117,7 +143,11 @@ class MainActivity : ComponentActivity() {
 //                            ExampleViewModel(
 //                                useCase = useCase
 //                            )
-                            component.viewModel
+
+
+//                            component.viewModel
+
+                            exampleViewModel
 
                         }
                     )
