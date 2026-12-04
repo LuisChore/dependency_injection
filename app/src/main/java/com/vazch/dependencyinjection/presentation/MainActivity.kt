@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.vazch.dependencyinjection.DIApp
 import com.vazch.dependencyinjection.data.Database
 import com.vazch.dependencyinjection.data.ExampleRepositoryImpl
 import com.vazch.dependencyinjection.di.Component
@@ -129,7 +130,38 @@ class MainActivity : ComponentActivity() {
          *
          */
 
-        val component = Component()
+        // Phase 4: App-level Component in custom Application class
+        /**
+         * Dependency Graph: The Component class is responsible for creating the dependency graph,
+         * which is a directed graph that shows the dependencies between the different classes in the app.
+         *
+         * Dependencies created at runtime: There are some dependencies that can only be created at runtime,
+         * for example, the Context class, which is only available after the app has started,
+         *
+         * Dependency lifecycle: Everytime a Component class is created, the objects from the dependency
+         * graph are created again, if we create the component in the MainActivity, it will be created again on
+         * every configuration change, such as rotation,
+         *
+         * Context Subclasses:
+         * 1. Activity: The Activity class is a subclass of the Context class, it is used to create the UI of the app
+         * 2. Application: The Application class is a subclass of the Context class, it is used to create the app,
+         *     it is created before any Activity is created, and it is destroyed after all Activities are destroyed.
+         *
+         * If we create our Component in the Application class it will have the same lifecycle as the app,
+         * and it will be created only once, and it will be destroyed when the app is destroyed.
+         * All the dependencies created in the Component way will be practically singletons if we use
+         * the dependencies from the Component, (although they are not technically singletons, because they are not created using the Singleton pattern)
+         *
+         * If we want to create a different instance of one of the dependencies from the Component Class
+         * everytime is called, instead of assigning a variable we can overwrite the getter
+         */
+
+        /**
+         * Down casting: The Component class is created in the Application class, but we need to access
+         * it from the MainActivity class, which is a subclass of the Context class, so we need to
+         * downcast the Application class to the DIApp class, and then we can access the Component instance.
+         */
+        val component = (application as DIApp).component
         component.inject(this)
 
         super.onCreate(savedInstanceState)
