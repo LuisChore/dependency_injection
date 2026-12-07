@@ -3,9 +3,11 @@ package com.vazch.dependencyinjection.data
 import android.content.Context
 import android.util.Log
 import com.vazch.dependencyinjection.domain.Item
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 
-class Database(
-    private val context: Context
+class Database @Inject constructor(
+    @ApplicationContext private val context: Context
 ) {
     init {
         // to track how many times the Database is created, and to see if the context is correct

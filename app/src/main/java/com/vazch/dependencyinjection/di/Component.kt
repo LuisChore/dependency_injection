@@ -12,7 +12,7 @@ class Component(
     private val context: Context,
 ) {
     val database = Database(context)
-    val repository: ExampleRepository = ExampleRepositoryImpl(database)
+    val repository = ExampleRepositoryImpl(database)
     val useCase = ExampleUseCase(repository)
     val viewModel
         get() = ExampleViewModel(useCase)

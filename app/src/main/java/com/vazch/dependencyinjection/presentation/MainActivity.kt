@@ -24,6 +24,8 @@ import com.vazch.dependencyinjection.domain.ExampleRepository
 import com.vazch.dependencyinjection.domain.ExampleUseCase
 import com.vazch.dependencyinjection.domain.Item
 import com.vazch.dependencyinjection.presentation.ui.theme.DependencyInjectionTheme
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /** Inversion of Control (IoC):
  * Inversion of Control is a design principle in which the control of objects or portions of a program
@@ -64,8 +66,36 @@ import com.vazch.dependencyinjection.presentation.ui.theme.DependencyInjectionTh
  * In the dependency injection pattern there is a class responsible for creating and providing all
  * the dependencies, this class is called a component
  */
+
+
+// Dagger-Hilt
+/**
+ * Dagger-Hilt is a dependency injection library for Android that is built on top of Dagger, it provides
+ * a set of annotations and classes that make it easier to use Dagger in Android apps,
+ * it is a fully supported library by Google, and it is the recommended way of using Dagger
+ * in Android apps, it is also the recommended way of using dependency injection in Android apps.
+ *
+ * Constructor Injection: Dagger-Hilt uses constructor injection to provide dependencies, it generates
+ * the code that creates the dependencies and injects them into the classes that need them. Those
+ * classes are annotated with @Inject, and the dependencies are provided through the constructor of the class
+ * during compile time, so we don't have to write any code to create the dependencies or inject them into the classes.
+ *
+ * Application Context: Dagger-Hilt provides a way to access the application context from any class that needs it, it is
+ * done by annotating the class with @HiltAndroidApp, and then we can access the application context from any class that
+ * needs it by using the @ApplicationContext annotation.
+ *
+ * Property Injection: Dagger-Hilt also provides a way to inject dependencies into properties of a class,
+ * it is done by annotating the property with @Inject, and then we can access the property from any class that needs it.
+ * In order for the component to call the property injection, the class needs to be annotated with @AndroidEntryPoint.*
+ *
+ * Internally a Component will be created with all the dependencies.
+ *
+ */
+
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    @Inject
     lateinit var exampleViewModel: ExampleViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -161,8 +191,8 @@ class MainActivity : ComponentActivity() {
          * it from the MainActivity class, which is a subclass of the Context class, so we need to
          * downcast the Application class to the DIApp class, and then we can access the Component instance.
          */
-        val component = (application as DIApp).component
-        component.inject(this)
+//        val component = (application as DIApp).component
+//        component.inject(this)
 
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
