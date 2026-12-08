@@ -92,11 +92,75 @@ import javax.inject.Inject
  *
  */
 
+/**
+ * Modules in Dependency Injection (Hilt):
+ * If we cannot put the Inject in a Constructor (i.e. an interface) and still need to tell the
+ * component how to create certain dependencies, we use modules. A module is a class that is annotated
+ * with @Module and contains methods that are annotated with Provides to tell the component how to
+ * create these dependencies
+ *
+ * InstallIn  annotation:
+ * The annotation @InstallIn is used to specify the component in which the module will be installed, it is used to tell
+ * the component which dependencies are provided by the module, and it is used to specify the scope of the dependencies
+ * provided by the module
+ * For example, if we want to provide a dependency that is scoped to the activity, we can use the
+ * @InstallIn(ActivityComponent::class) annotation, and the dependency will be created and destroyed
+ * along with the activity, if we want to provide a dependency that is scoped to the application, we
+ * can use the @InstallIn(SingletonComponent::class) annotation, and the dependency will be created
+ * and destroyed along with the application. There is also ViewModelComponent
+ *
+ *
+ * @Singleton
+ * Annotation used to make the dependency being created only once and live as long as the component
+ * exists, for example, if we use the @Singleton annotation in a dependency that is provided by a module that is
+ * installed in the SingletonComponent, the dependency will be created only once and will be shared
+ * between all the activities that need it.
+ *
+ * @Binds
+ * Annotation used to bind an interface to an implementation, for example, if we want to bind
+ * the ExampleRepository interface to the ExampleRepositoryImpl class, we can use the @Binds annotation
+ * Function signature must be abstract with one parameter (the implementation) and return the
+ * interface that we want to bind to the implementation
+ *
+ * @Binds vs @Provides
+ * Use @Binds to  map an interface or base type to an existing implementation.
+ *
+ * Use @Provides when you need custom creation logic or are wrapping external/inowned types
+ * like Retrofit instance or SharedPreferences
+ *
+ */
+
+/** Assisted Injection:
+ * Assisted Injection is a feature of Dagger-Hilt that allows us to inject dependencies into
+ * classes that are created at runtime, for example, if we want to create a class that takes a parameter,
+ * and we want to inject it into the class, we can use Assisted Injection.
+ *
+ * The Manual Process:
+ *
+ * It is done creating a Factory class that has only the known dependencies that our
+ * class requires, those dependencies are already in the dependency Graph, so we can annotate the
+ * Factory with @Inject constructor, then the Factory will have a create method that accepts
+ * the runtime parameters and returns the class. We "Property Inject" the Factory class
+ * and call the create method when we have available the runtime parameters.
+ *
+ *
+ * The Hilt Approach:
+ * It is done by annotating the constructor of the class with @AssistedInject, and then
+ * we can use the @Assisted annotation to inject the parameters into the class. Then we need
+ * to create an interface Factory with the annotation @assistedFactory, and then we need to
+ * include a method in the interface that returns the class and has the same parameters as the constructor.
+ * Hilt library will generate the Factory class for us, and we can inject the dependencies into the class
+ *
+ *
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+//    @Inject
+//    lateinit var exampleViewModelFactory: ExampleViewModelFactory
+
     @Inject
-    lateinit var exampleViewModel: ExampleViewModel
+    lateinit var exampleViewModelFactory: ExampleViewModel.Factory
     override fun onCreate(savedInstanceState: Bundle?) {
 
         // Phase 1: Wrong way of creating dependencies, the responsibility of providing the dependencies is on the class itself
@@ -209,7 +273,11 @@ class MainActivity : ComponentActivity() {
 
 //                            component.viewModel
 
-                            exampleViewModel
+                            exampleViewModelFactory.create(
+                                item = Item(
+                                    id = 1,
+                                )
+                            )
 
                         }
                     )
@@ -233,7 +301,7 @@ fun ExampleScreen(
         Button(
             modifier = Modifier.padding(16.dp),
             onClick = {
-                viewModel.exampleMethod(Item(id = 0))
+                viewModel.exampleMethod()
             }
         ){
             Text(text = "Click me")
