@@ -153,14 +153,24 @@ import javax.inject.Inject
  *
  *
  */
+
+
+/** hiltViewModel()
+ * It is a Compose function that creates or retrieves a Hilt-Injected ViewModel, scoped to the nearest
+ * ViewModelStoreOwner, it bridges Hilt Dependency Graph with Compose so your Viewmodel receives its
+ * injected dependencies automatically without manual factory boilerplate
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
 //    @Inject
 //    lateinit var exampleViewModelFactory: ExampleViewModelFactory
 
-    @Inject
-    lateinit var exampleViewModelFactory: ExampleViewModel.Factory
+//    @Inject
+//    lateinit var exampleViewModelFactory: ExampleViewModel.Factory
+//
+//    @Inject
+//    lateinit var exampleViewModel2: ExampleViewModel2
     override fun onCreate(savedInstanceState: Bundle?) {
 
         // Phase 1: Wrong way of creating dependencies, the responsibility of providing the dependencies is on the class itself
@@ -265,21 +275,6 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     ExampleScreen(
                         modifier = Modifier.padding(innerPadding),
-                        viewModel = viewModel{
-//                            ExampleViewModel(
-//                                useCase = useCase
-//                            )
-
-
-//                            component.viewModel
-
-                            exampleViewModelFactory.create(
-                                item = Item(
-                                    id = 1,
-                                )
-                            )
-
-                        }
                     )
                 }
             }
@@ -287,27 +282,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
-@Composable
-fun ExampleScreen(
-    modifier: Modifier = Modifier,
-    viewModel: ExampleViewModel,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Button(
-            modifier = Modifier.padding(16.dp),
-            onClick = {
-                viewModel.exampleMethod()
-            }
-        ){
-            Text(text = "Click me")
-        }
-    }
-}
 
 
 
